@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YTM Mobile Lite</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --card: #15151a;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --accent: #ff0033;
+      --accent-soft: rgba(255, 0, 51, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 318px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 14px;
+      user-select: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(255, 0, 51, 0.45);
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .row-info {
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .row-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Clean native-feel toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2c2c35;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.15s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      width: 100%;
+      appearance: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #1d1d24;
+    }
+
+    .disabled-block {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="../icons/icon48.png" alt="YTM Mobile Lite" />
+      <div>
+        <div class="brand-title">YTM Mobile Lite</div>
+        <div class="brand-sub">Tampilan Mobile &amp; Ringan</div>
+      </div>
+    </div>
+    <label class="switch" title="Aktifkan atau matikan tampilan mobile">
+      <input type="checkbox" id="enabled" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <main id="controls-panel">
+    <div class="section-label">Mode Tampilan</div>
+    <div class="segmented" role="group" aria-label="Mode Layout">
+      <button type="button" class="seg-btn" id="layout-frame" data-layout="frame">Mobile Frame</button>
+      <button type="button" class="seg-btn" id="layout-fluid" data-layout="fluid">Full Responsif</button>
+    </div>
+
+    <div class="section-label">Performa &amp; Fitur</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">Mode Ringan (No-Lag)</div>
+          <div class="row-desc">Hemat GPU/CPU, matikan blur &amp; animasi berat</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="liteMode" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">Audio-Only Visual</div>
+          <div class="row-desc">Sembunyikan video, tampilkan cover statis</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="audioOnly" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">Warna Ambient Cover</div>
+          <div class="row-desc">Latar Now Playing mengikuti warna album</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="ambientColor" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="row-info">
+          <div class="row-title">Auto-Continue</div>
+          <div class="row-desc">Lewati popup "Masih mendengarkan?"</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoContinue" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </main>
+
+  <div class="actions">
+    <button type="button" class="btn-primary" id="open-mini-window">
+      Buka Jendela Mini Mobile (App Mode)
+    </button>
+    <button type="button" class="btn-secondary" id="open-tab">
+      Buka YouTube Music di Tab
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
