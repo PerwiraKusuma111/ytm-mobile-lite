@@ -1,32 +1,24 @@
-# YTM Mobile Lite — YouTube Music Mobile UI Extension
+# YTM Mobile Lite v2.0 — YouTube Music Mobile App UI
 
-Ekstensi browser **Manifest V3** yang mengubah tampilan **YouTube Music Desktop (`music.youtube.com`)** menjadi antarmuka seperti **aplikasi YouTube Music di mobile** — ringan, responsif, dan hemat CPU/GPU tanpa lag.
+Ekstensi browser **Manifest V3** yang mengganti tampilan desktop `music.youtube.com` dengan **antarmuka HTML baru yang super ringan** bergaya **aplikasi YouTube Music Mobile** — tampil **100% layar penuh** tanpa bar hitam kiri/kanan, termasuk di **Kiwi Browser Android (Mode Desktop)** maupun browser PC!
 
-## Fitur Utama
-- **Tampilan Mobile App Native:**
-  - **Bottom Navigation Bar** (Home, Explore, Library, Search) dengan navigasi SPA tanpa reload halaman (musik tidak terputus).
-  - **Floating Mini Player** ringkas tepat di atas navigasi bawah; ketuk judul/cover untuk membuka layar penuh.
-  - **Now Playing Layar Penuh** vertikal ala aplikasi HP, lengkap dengan drawer bawah (**Up Next**, **Lyrics**, **Related**).
-  - **Jendela Mini App Mode** (`430×800`): buka YouTube Music sebagai jendela aplikasi mobile mandiri langsung dari popup ekstensi.
-- **2 Mode Layout:**
-  - **Mobile Frame**: tampilan terpusat seukuran layar ponsel (`430px`) di monitor desktop.
-  - **Full Responsif**: gaya mobile yang menyesuaikan lebar jendela (cocok untuk split-screen atau jendela kecil).
-- **Optimasi Performa (Ringan & Bebas Lag):**
-  - Tanpa *background service worker* dan tanpa *polling* (`setInterval`), sehingga CPU saat idle **0%**.
-  - **Mode Ringan (No-Lag)**: menonaktifkan `backdrop-filter` blur berat, animasi berlebihan, dan memakai `content-visibility: auto` agar scroll tetap mulus.
-  - **Audio-Only Visual**: menyembunyikan render video sambil menampilkan cover album statis resolusi tajam agar lebih hemat GPU & baterai.
-  - **Warna Ambient Cover**: mengambil warna dominan cover lagu hanya sekali saat ganti lagu (canvas `8×8`, `<1ms`).
-  - **Auto-Continue**: otomatis melewati dialog *"Masih mendengarkan?"* agar musik tidak tiba-tiba berhenti.
+## Kenapa v2.0 Jauh Lebih Ringan & Full Screen?
+- **Custom HTML Shell Ringan:** Tidak merender tampilan desktop Polymer yang berat; menyembunyikan DOM desktop di belakang lapisan HTML minimalis sementara mesin audio, login, playlist, pencarian, antrean, dan lirik asli YouTube Music tetap berjalan 100% native.
+- **Auto-Scale Kiwi Browser Desktop Mode:** Otomatis mendeteksi viewport Desktop (`980px`) di layar HP Android dan menyesuaikan skala `1:1` agar mengisi **100% layar penuh** dengan ukuran teks, ikon, dan tombol persis aplikasi YouTube Music Android.
+- **Tampilan Persis Aplikasi Mobile:**
+  - **Beranda:** Glow hangat di atas, chip mood horizontal, *Pilihan cepat* 4 baris swipeable, dan kartu album/mix horizontal.
+  - **Eksplorasi:** 3 kartu pintasan (*Rilis baru*, *Tangga lagu*, *Jenis musik & suasana*), *Album & single terbaru*, serta grid genre bergaris warna.
+  - **Koleksi:** Filter chip, *Musik yang Disukai*, dan daftar playlist/album/artis milik akun Google kamu.
+  - **Cari:** Pencarian instan tanpa reload halaman (musik tetap jalan).
+  - **Mini Player + Bottom Navigation** (*Beranda, Eksplorasi, Koleksi, Cari*).
+  - **Now Playing Layar Penuh:** Latar ambient dari cover album, cover tajam `544×544`, tombol Suka/Tidak Suka, seekbar interaktif, kontrol penuh, dan sheet bawah **Berikutnya (Queue) / Lirik / Terkait**.
+  - **Pengaturan Cepat di Dalam Aplikasi:** Ketuk ikon roda gigi di pojok kanan atas (praktis di Kiwi Browser Android).
 
-## Cara Install (Chrome / Edge / Brave / Opera)
-1. Buka browser dan masuk ke halaman ekstensi:
-   - Chrome: `chrome://extensions`
-   - Edge: `edge://extensions`
-   - Brave: `brave://extensions`
-2. Aktifkan **Developer mode** (Mode pengembang) di pojok kanan atas.
-3. Klik **Load unpacked** (Muat yang belum dibuka paketnya).
-4. Pilih folder `ytm-mobile-lite`.
-5. Buka [https://music.youtube.com](https://music.youtube.com) — atau klik ikon ekstensi **YTM Mobile Lite** lalu pilih **Buka Jendela Mini Mobile (App Mode)**.
-
-## Pintasan Keyboard
-- `Esc`: menutup sheet *Up Next / Lyrics / Related*, lalu menekan `Esc` lagi akan mengecilkan *Now Playing*.
+## Cara Download & Pasang
+1. Unduh file `.zip` dari halaman **Releases** (`v2.0.0`) atau klik **Code → Download ZIP**.
+2. **Di Kiwi Browser (Android):**
+   - Buka menu titik tiga (`⋮`) → **Extensions** → aktifkan **Developer mode**.
+   - Klik **+(from .zip/.crx/.user.js)** lalu pilih file `.zip` yang baru diunduh (tidak perlu ekstrak manual di Kiwi!).
+   - Buka `https://music.youtube.com` (aktif maupun nonaktif *Desktop site* keduanya akan tampil full-screen mobile!).
+3. **Di Chrome / Edge / Brave (PC):**
+   - Ekstrak file `.zip`, buka `chrome://extensions`, aktifkan **Developer mode**, klik **Load unpacked**, lalu pilih folder hasil ekstrak.

@@ -1,918 +1,1181 @@
 /* ==========================================================================
-   YTM Mobile Lite — YouTube Music Desktop -> Mobile App UI
-   Ultra-lightweight, pure-CSS layout transformation + zero-lag optimizations.
-   All rules are scoped under html[data-ytm-mobile="on"] for instant toggle.
+   YTM Mobile Lite v2.0 — Ultra-Lightweight Custom HTML Mobile App UI
+   Zero Polymer paint overhead, 100% full-screen on Kiwi Android & Desktop,
+   em-scaled to match official YouTube Music Mobile App proportions 1:1.
    ========================================================================== */
 
+/* Hide heavy YouTube Music desktop UI behind our opaque lightweight shell
+   while keeping audio playback, MediaSession, and SPA data loading alive */
 html[data-ytm-mobile="on"] {
-  --ytml-bg: #030303;
-  --ytml-surface: #111111;
-  --ytml-surface-2: #1c1c1c;
-  --ytml-border: rgba(255, 255, 255, 0.09);
-  --ytml-accent: #ff0033;
-  --ytml-text: #ffffff;
-  --ytml-text-muted: rgba(255, 255, 255, 0.66);
-  --ytml-ambient: #1d1626;
-  --ytml-nav-h: 58px;
-  --ytml-mini-h: 64px;
-  --ytml-header-h: 56px;
-  --ytml-shell-w: 100vw;
-
-  /* Override YouTube Music internal CSS variables cleanly */
-  --ytmusic-guide-width: 0px !important;
-  --ytmusic-mini-guide-width: 0px !important;
-  --ytmusic-nav-bar-height: 56px !important;
-  --ytmusic-player-bar-height: 64px !important;
-  --ytmusic-content-width: 100% !important;
-}
-
-/* Mobile Frame Mode: centered 430px phone shell on wide desktop screens */
-@media (min-width: 500px) {
-  html[data-ytm-mobile="on"][data-ytm-layout="frame"] {
-    --ytml-shell-w: 430px;
-    background: #000000 !important;
-  }
-
-  html[data-ytm-mobile="on"][data-ytm-layout="frame"] body {
-    background: #000000 !important;
-    overflow-x: hidden !important;
-  }
-
-  html[data-ytm-mobile="on"][data-ytm-layout="frame"] ytmusic-app {
-    width: var(--ytml-shell-w) !important;
-    max-width: var(--ytml-shell-w) !important;
-    margin: 0 auto !important;
-    min-height: 100vh !important;
-    background: var(--ytml-bg) !important;
-    border-left: 1px solid var(--ytml-border) !important;
-    border-right: 1px solid var(--ytml-border) !important;
-    position: relative !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
-  }
+  background: #030303 !important;
+  overflow: hidden !important;
+  height: 100% !important;
 }
 
 html[data-ytm-mobile="on"] body {
-  background-color: var(--ytml-bg) !important;
-  overflow-x: hidden !important;
-  -webkit-font-smoothing: antialiased;
+  background: #030303 !important;
+  overflow: hidden !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-/* Slim dark scrollbar */
-html[data-ytm-mobile="on"] ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-html[data-ytm-mobile="on"] ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-html[data-ytm-mobile="on"] ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 4px;
-}
-
-/* --------------------------------------------------------------------------
-   1. Hide Desktop Sidebar / Guide (Replaced by Mobile Bottom Navigation)
-   -------------------------------------------------------------------------- */
-html[data-ytm-mobile="on"] #guide,
-html[data-ytm-mobile="on"] #guide-wrapper,
-html[data-ytm-mobile="on"] ytmusic-guide-renderer,
-html[data-ytm-mobile="on"] #mini-guide,
-html[data-ytm-mobile="on"] #mini-guide-background,
-html[data-ytm-mobile="on"] #guide-button,
-html[data-ytm-mobile="on"] ytmusic-nav-bar .left-content yt-icon-button.guide-icon,
-html[data-ytm-mobile="on"] ytmusic-nav-bar ytmusic-pivot-bar-renderer {
-  display: none !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-app-layout {
-  --ytmusic-guide-width: 0px !important;
-  --ytmusic-mini-guide-width: 0px !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-app-layout > #content,
-html[data-ytm-mobile="on"] #browse-page,
-html[data-ytm-mobile="on"] ytmusic-browse-response,
-html[data-ytm-mobile="on"] ytmusic-search-page {
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-/* --------------------------------------------------------------------------
-   2. Clean Mobile Top App Bar
-   -------------------------------------------------------------------------- */
-html[data-ytm-mobile="on"] ytmusic-nav-bar {
+html[data-ytm-mobile="on"] ytmusic-app {
   position: fixed !important;
   top: 0 !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: var(--ytml-shell-w) !important;
-  max-width: 100vw !important;
-  height: var(--ytml-header-h) !important;
-  padding: 0 12px !important;
-  background: #080808 !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-  box-sizing: border-box !important;
-  z-index: 40 !important;
-}
-
-html[data-ytm-mobile="on"] #nav-bar-background,
-html[data-ytm-mobile="on"] #nav-bar-divider {
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: var(--ytml-shell-w) !important;
-  max-width: 100vw !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-nav-bar .left-content {
-  margin-left: 0 !important;
-  flex-shrink: 0 !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-nav-bar .center-content {
-  flex: 1 !important;
-  min-width: 0 !important;
-  justify-content: flex-end !important;
-  padding: 0 4px !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-nav-bar .right-content {
-  flex-shrink: 0 !important;
-  gap: 2px !important;
-}
-
-/* Search box cleanly constrained to mobile width */
-html[data-ytm-mobile="on"] ytmusic-search-box {
-  width: auto !important;
-  max-width: calc(var(--ytml-shell-w) - 16px) !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-search-box[opened] {
-  position: fixed !important;
-  top: 4px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: calc(var(--ytml-shell-w) - 16px) !important;
-  max-width: calc(100vw - 16px) !important;
-  z-index: 80 !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-search-box .search-box {
-  width: 100% !important;
-  border-radius: 24px !important;
-}
-
-/* --------------------------------------------------------------------------
-   3. Mobile Content Feed, Shelves, Cards & Headers
-   -------------------------------------------------------------------------- */
-html[data-ytm-mobile="on"] ytmusic-browse-response,
-html[data-ytm-mobile="on"] ytmusic-search-page {
-  padding-top: calc(var(--ytml-header-h) + 6px) !important;
-  padding-bottom: calc(var(--ytml-nav-h) + var(--ytml-mini-h) + 32px) !important;
-}
-
-html[data-ytm-mobile="on"] #contents.ytmusic-section-list-renderer,
-html[data-ytm-mobile="on"] ytmusic-section-list-renderer #contents,
-html[data-ytm-mobile="on"] #header.ytmusic-browse-response {
-  padding-left: 14px !important;
-  padding-right: 14px !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-/* Mood / Genre Chip Bar */
-html[data-ytm-mobile="on"] ytmusic-chip-cloud-renderer {
-  margin: 4px 0 12px !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-chip-cloud-renderer #chips {
-  overflow-x: auto !important;
-  flex-wrap: nowrap !important;
-  scrollbar-width: none !important;
-  padding-bottom: 4px !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-chip-cloud-renderer #chips::-webkit-scrollbar {
-  display: none !important;
-}
-
-/* Shelf Titles */
-html[data-ytm-mobile="on"] ytmusic-carousel-shelf-basic-header-renderer .title,
-html[data-ytm-mobile="on"] ytmusic-shelf-renderer .title {
-  font-size: 20px !important;
-  line-height: 1.25 !important;
-  letter-spacing: -0.02em !important;
-}
-
-/* Compact Mobile Cards in Carousels */
-html[data-ytm-mobile="on"] ytmusic-two-row-item-renderer {
-  width: 142px !important;
-  min-width: 142px !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-two-row-item-renderer .title {
-  font-size: 13.5px !important;
-  line-height: 1.3 !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-two-row-item-renderer .subtitle {
-  font-size: 12px !important;
-}
-
-/* Compact carousel arrows so they don't cover artwork on narrow screens */
-html[data-ytm-mobile="on"] ytmusic-carousel #previous-items-button,
-html[data-ytm-mobile="on"] ytmusic-carousel #next-items-button {
-  transform: scale(0.78);
-  opacity: 0.85;
-}
-
-/* Song / Track list rows */
-html[data-ytm-mobile="on"] ytmusic-responsive-list-item-renderer {
-  min-height: 58px !important;
-  padding: 6px 4px !important;
-  border-radius: 8px !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-responsive-list-item-renderer .secondary-flex-columns {
-  font-size: 12.5px !important;
-}
-
-/* Stack album & playlist detail headers vertically like mobile app */
-html[data-ytm-mobile="on"] ytmusic-responsive-header-renderer,
-html[data-ytm-mobile="on"] ytmusic-detail-header-renderer {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  text-align: center !important;
-  padding: 12px 8px 18px !important;
-  gap: 12px !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-responsive-header-renderer .thumbnail,
-html[data-ytm-mobile="on"] ytmusic-detail-header-renderer .thumbnail {
-  width: 196px !important;
-  height: 196px !important;
-  border-radius: 10px !important;
-  overflow: hidden !important;
-  margin: 0 auto !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-responsive-header-renderer .title,
-html[data-ytm-mobile="on"] ytmusic-detail-header-renderer .title {
-  font-size: 22px !important;
-  text-align: center !important;
-}
-
-html[data-ytm-mobile="on"] ytmusic-responsive-header-renderer .action-buttons,
-html[data-ytm-mobile="on"] ytmusic-detail-header-renderer .buttons {
-  justify-content: center !important;
-  flex-wrap: wrap !important;
-}
-
-/* Keep popup menus inside mobile viewport */
-html[data-ytm-mobile="on"] tp-yt-iron-dropdown {
-  max-width: calc(var(--ytml-shell-w) - 16px) !important;
-}
-
-/* --------------------------------------------------------------------------
-   4. Mobile Bottom Navigation Bar (Injected by content.js)
-   -------------------------------------------------------------------------- */
-#ytml-bottom-nav {
-  display: none;
-}
-
-html[data-ytm-mobile="on"] #ytml-bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: var(--ytml-shell-w);
-  max-width: 100vw;
-  height: var(--ytml-nav-h);
-  background: #0d0d0d;
-  border-top: 1px solid var(--ytml-border);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  align-items: center;
-  z-index: 60;
-  box-sizing: border-box;
-  user-select: none;
-  font-family: "Roboto", system-ui, -apple-system, sans-serif;
-}
-
-/* Hide bottom nav when Now Playing full screen is open */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] #ytml-bottom-nav {
-  display: none !important;
-}
-
-#ytml-bottom-nav .ytml-nav-btn {
-  appearance: none;
-  background: transparent;
-  border: none;
-  color: var(--ytml-text-muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: 100%;
-  padding: 6px 4px;
-  cursor: pointer;
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  outline: none;
-}
-
-#ytml-bottom-nav .ytml-nav-btn svg {
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
-}
-
-#ytml-bottom-nav .ytml-nav-btn.is-active {
-  color: #ffffff;
-}
-
-#ytml-bottom-nav .ytml-nav-btn:hover {
-  color: #ffffff;
-}
-
-/* --------------------------------------------------------------------------
-   5. Floating Mobile Mini Player (When Now Playing is CLOSED)
-   -------------------------------------------------------------------------- */
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar {
-  position: fixed !important;
-  bottom: var(--ytml-nav-h) !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: var(--ytml-shell-w) !important;
-  max-width: 100vw !important;
-  height: var(--ytml-mini-h) !important;
-  background: #1a1a1a !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 0 10px 0 12px !important;
-  box-sizing: border-box !important;
-  z-index: 55 !important;
-  cursor: pointer !important;
-}
-
-/* Hide mini-player cleanly if player is completely inactive */
-html[data-ytm-mobile="on"] ytmusic-player-bar[player-ui-state="INACTIVE"] {
-  display: none !important;
-}
-
-/* Razor-thin progress bar on top of mini-player */
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar #progress-bar {
-  position: absolute !important;
-  top: -8px !important;
   left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  --paper-slider-height: 2px !important;
-  --paper-slider-knob-color: transparent !important;
-  --paper-slider-active-color: var(--ytml-accent) !important;
-  pointer-events: none !important;
-}
-
-/* Reorder: Track artwork + title on the LEFT */
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .middle-controls {
-  order: 1 !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  justify-content: flex-start !important;
-  margin: 0 !important;
-  gap: 10px !important;
-}
-
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .thumbnail-image-wrapper {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  border-radius: 6px !important;
-  overflow: hidden !important;
-}
-
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .thumbnail-image-wrapper img {
-  width: 44px !important;
-  height: 44px !important;
-  object-fit: cover !important;
-}
-
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .content-info-wrapper {
-  margin-left: 8px !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-}
-
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .title {
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  line-height: 1.3 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .subtitle,
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .byline {
-  font-size: 12px !important;
-  color: var(--ytml-text-muted) !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-
-/* Hide like/dislike/menu buttons in compact mini-player to prevent clutter */
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .middle-controls-buttons {
-  display: none !important;
-}
-
-/* Play/Pause & Next controls on the RIGHT */
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .left-controls {
-  order: 2 !important;
-  flex: 0 0 auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .left-controls .previous-button,
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .left-controls .time-info,
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .right-controls {
-  display: none !important;
-}
-
-html[data-ytm-mobile="on"]:not([data-ytm-player-open="true"]) ytmusic-player-bar .left-controls-buttons {
-  display: flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-}
-
-/* --------------------------------------------------------------------------
-   6. Full-Screen Mobile Now Playing (When player-page is OPEN)
-   -------------------------------------------------------------------------- */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-nav-bar {
-  display: none !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-page {
-  position: fixed !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: var(--ytml-shell-w) !important;
-  max-width: 100vw !important;
+  width: 100vw !important;
   height: 100vh !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background: linear-gradient(180deg, var(--ytml-ambient) 0%, #101014 55%, #070709 100%) !important;
-  z-index: 50 !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-page #content.ytmusic-player-page,
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-page .content.ytmusic-player-page {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  padding: 58px 20px 250px 20px !important;
-  margin: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  box-sizing: border-box !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-page #main-panel {
-  width: 100% !important;
-  max-width: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-}
-
-/* Song / Video toggle pill */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-av-toggle {
-  margin: 0 auto 16px !important;
-  transform: scale(0.92);
-}
-
-/* Centered Mobile Album Artwork */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] #player.ytmusic-player-page,
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player#player {
-  width: min(320px, calc(var(--ytml-shell-w) - 48px), 38vh) !important;
-  max-width: 340px !important;
-  aspect-ratio: 1 / 1 !important;
-  height: auto !important;
-  border-radius: 14px !important;
-  overflow: hidden !important;
-  margin: 0 auto !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
-  position: relative !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player #song-image,
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player #song-image img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  border-radius: 14px !important;
-}
-
-/* Top Now Playing Mobile Header (Injected) */
-#ytml-np-header {
-  display: none;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] #ytml-np-header {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: var(--ytml-shell-w);
-  max-width: 100vw;
-  height: 54px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  z-index: 65;
-  box-sizing: border-box;
-  font-family: "Roboto", system-ui, -apple-system, sans-serif;
-}
-
-#ytml-np-header .ytml-icon-btn {
-  appearance: none;
-  background: rgba(255, 255, 255, 0.08);
-  border: none;
-  color: #ffffff;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-#ytml-np-header .ytml-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-#ytml-np-header .ytml-np-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-#ytml-np-header .ytml-audio-pill {
-  appearance: none;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-html[data-ytm-audio-only="on"] #ytml-np-header .ytml-audio-pill {
-  background: rgba(255, 0, 51, 0.22);
-  border-color: rgba(255, 0, 51, 0.55);
-  color: #ffffff;
-}
-
-/* Transform ytmusic-player-bar into the Mobile Now Playing Control Deck */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar {
-  position: fixed !important;
-  bottom: 50px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: var(--ytml-shell-w) !important;
-  max-width: 100vw !important;
-  height: auto !important;
-  min-height: 185px !important;
-  background: transparent !important;
-  border: none !important;
-  padding: 8px 22px 12px !important;
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  grid-template-rows: auto auto auto !important;
-  row-gap: 10px !important;
-  z-index: 62 !important;
-  box-sizing: border-box !important;
-}
-
-/* Hide mini thumbnail in Now Playing (big art is already centered above!) */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .thumbnail-image-wrapper {
-  display: none !important;
-}
-
-/* Row 1: Song Title, Artist & Like/Dislike */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .middle-controls {
-  grid-row: 1 !important;
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .content-info-wrapper {
-  margin-left: 0 !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .title {
-  font-size: 20px !important;
-  font-weight: 700 !important;
-  line-height: 1.25 !important;
-  color: #ffffff !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .subtitle,
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .byline {
-  font-size: 14px !important;
-  color: var(--ytml-text-muted) !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .middle-controls-buttons {
-  display: flex !important;
-  align-items: center !important;
-  flex-shrink: 0 !important;
-}
-
-/* Row 2: Full Interactive Progress Bar */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar #progress-bar {
-  position: relative !important;
-  grid-row: 2 !important;
-  top: 0 !important;
-  width: 100% !important;
-  margin: 4px 0 0 !important;
-  --paper-slider-height: 3px !important;
-  --paper-slider-active-color: #ffffff !important;
-  --paper-slider-knob-color: #ffffff !important;
-  --paper-slider-container-color: rgba(255, 255, 255, 0.24) !important;
-}
-
-/* Row 3: Playback Transport Controls (Prev / Big Play / Next) */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .left-controls {
-  grid-row: 3 !important;
-  width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .time-info {
-  order: -1 !important;
-  width: 100% !important;
-  display: flex !important;
-  justify-content: space-between !important;
-  font-size: 11.5px !important;
-  color: var(--ytml-text-muted) !important;
-  margin: -6px 0 10px !important;
-  padding: 0 !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .left-controls-buttons {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 24px !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar #play-pause-button {
-  background: #ffffff !important;
-  color: #090909 !important;
-  width: 58px !important;
-  height: 58px !important;
-  border-radius: 50% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar #play-pause-button tp-yt-iron-icon,
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar #play-pause-button yt-icon {
-  color: #090909 !important;
-  fill: #090909 !important;
-}
-
-/* Secondary controls (Shuffle, Repeat, Volume) cleanly tucked on sides / below */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .right-controls {
-  grid-row: 4 !important;
-  width: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  margin-top: 2px !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .right-controls-buttons {
-  width: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] ytmusic-player-bar .toggle-player-page-button {
-  display: none !important;
-}
-
-/* --------------------------------------------------------------------------
-   7. Up Next / Lyrics / Related Mobile Bottom Sheet
-   -------------------------------------------------------------------------- */
-#ytml-np-tabs {
-  display: none;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"] #ytml-np-tabs {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: var(--ytml-shell-w);
-  max-width: 100vw;
-  height: 48px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: center;
-  background: rgba(12, 12, 14, 0.92);
-  border-top: 1px solid var(--ytml-border);
-  z-index: 66;
-  box-sizing: border-box;
-  font-family: "Roboto", system-ui, -apple-system, sans-serif;
-}
-
-#ytml-np-tabs .ytml-tab-btn {
-  appearance: none;
-  background: transparent;
-  border: none;
-  color: var(--ytml-text-muted);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  height: 100%;
-  cursor: pointer;
-}
-
-#ytml-np-tabs .ytml-tab-btn.is-active,
-#ytml-np-tabs .ytml-tab-btn:hover {
-  color: #ffffff;
-}
-
-/* By default, keep native #side-panel tucked away until a bottom tab is tapped */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"]:not([data-ytm-sheet-open="true"]) ytmusic-player-page #side-panel {
-  display: none !important;
-}
-
-/* When sheet is opened, present #side-panel as a clean mobile bottom drawer */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"][data-ytm-sheet-open="true"] ytmusic-player-page #side-panel {
-  display: flex !important;
-  flex-direction: column !important;
-  position: fixed !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  bottom: 0 !important;
-  width: var(--ytml-shell-w) !important;
-  max-width: 100vw !important;
-  height: 76vh !important;
-  max-height: 76vh !important;
-  margin: 0 !important;
-  padding: 40px 14px 16px !important;
-  background: #121216 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-top-left-radius: 18px !important;
-  border-top-right-radius: 18px !important;
-  z-index: 75 !important;
-  box-sizing: border-box !important;
-  overflow-y: auto !important;
-}
-
-/* Sheet handle / close bar */
-#ytml-sheet-close {
-  display: none;
-}
-
-html[data-ytm-mobile="on"][data-ytm-player-open="true"][data-ytm-sheet-open="true"] #ytml-sheet-close {
-  position: fixed;
-  bottom: calc(76vh - 38px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: var(--ytml-shell-w);
-  max-width: 100vw;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 78;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  padding: 0;
-}
-
-#ytml-sheet-close::after {
-  content: "";
-  width: 42px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.35);
-}
-
-/* Hide playback bar behind open sheet so lyrics/queue are crystal clear */
-html[data-ytm-mobile="on"][data-ytm-player-open="true"][data-ytm-sheet-open="true"] ytmusic-player-bar,
-html[data-ytm-mobile="on"][data-ytm-player-open="true"][data-ytm-sheet-open="true"] #ytml-np-tabs {
-  opacity: 0 !important;
+  opacity: 0.001 !important;
   pointer-events: none !important;
+  z-index: 1 !important;
+  overflow: hidden !important;
 }
 
-/* --------------------------------------------------------------------------
-   8. Audio-Only Visual Mode (Low GPU / Battery Saver while Audio Plays)
-   -------------------------------------------------------------------------- */
-html[data-ytm-mobile="on"][data-ytm-audio-only="on"] ytmusic-player video.html5-main-video,
-html[data-ytm-mobile="on"][data-ytm-audio-only="on"] .html5-video-container {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-html[data-ytm-mobile="on"][data-ytm-audio-only="on"] ytmusic-player #song-image {
-  display: block !important;
-  opacity: 1 !important;
-  z-index: 4 !important;
-}
-
-/* Fallback album cover inside player when playing a Music Video in Audio-Only mode */
-#ytml-audio-cover {
-  display: none;
-}
-
-html[data-ytm-mobile="on"][data-ytm-audio-only="on"][data-ytm-player-open="true"] #ytml-audio-cover {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 14px;
-  z-index: 3;
-  background: #18181d;
-  pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
-   9. Ultra-Lite / Zero-Lag Performance Mode
-   -------------------------------------------------------------------------- */
-html[data-ytm-mobile="on"][data-ytm-lite="on"] * {
+/* Disable heavy desktop GPU effects underneath when Lite mode is active */
+html[data-ytm-mobile="on"][data-ytm-lite="on"] ytmusic-app * {
+  animation: none !important;
+  transition: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-html[data-ytm-mobile="on"][data-ytm-lite="on"] ytmusic-carousel-shelf-renderer,
-html[data-ytm-mobile="on"][data-ytm-lite="on"] ytmusic-shelf-renderer {
-  content-visibility: auto;
-  contain-intrinsic-size: 240px;
+/* Hide our custom shell completely when user toggles extension OFF */
+#ytml-app {
+  display: none;
 }
 
-html[data-ytm-mobile="on"][data-ytm-lite="on"] ytmusic-two-row-item-renderer,
-html[data-ytm-mobile="on"][data-ytm-lite="on"] ytmusic-responsive-list-item-renderer {
-  transition: none !important;
-  box-shadow: none !important;
+/* ==========================================================================
+   1. Custom Lightweight Mobile App Root Shell
+   ========================================================================== */
+html[data-ytm-mobile="on"] #ytml-app {
+  --ytml-bg: #030303;
+  --ytml-surface: #141416;
+  --ytml-surface-2: #1f1f24;
+  --ytml-mini-bg: #1c1c1e;
+  --ytml-nav-bg: #0e0e10;
+  --ytml-border: rgba(255, 255, 255, 0.09);
+  --ytml-text: #ffffff;
+  --ytml-muted: #a6a6b0;
+  --ytml-accent: #ff0033;
+  --ytml-ambient: #2b1d2f;
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  height: 100vh;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  background: var(--ytml-bg);
+  color: var(--ytml-text);
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--ytml-base, 16px);
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-/* Disable heavy ambient blur overlays built into YTM desktop */
-html[data-ytm-mobile="on"][data-ytm-lite="on"] ytmusic-fullbleed-thumbnail-renderer,
-html[data-ytm-mobile="on"][data-ytm-lite="on"] .background-gradient.ytmusic-browse-response {
-  opacity: 0.35 !important;
-  filter: none !important;
+#ytml-app *,
+#ytml-app *::before,
+#ytml-app *::after {
+  box-sizing: border-box;
+}
+
+/* Optional Desktop PC Centered Phone Frame (ONLY on wide non-touch monitors) */
+@media (min-width: 768px) and (pointer: fine) {
+  html[data-ytm-mobile="on"][data-ytm-layout="frame"] #ytml-app {
+    width: 430px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 1px solid var(--ytml-border);
+    border-right: 1px solid var(--ytml-border);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* Warm subtle ambient top glow on Home (matches Android YTM) */
+#ytml-app[data-view="home"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18em;
+  background: radial-gradient(ellipse 110% 85% at 50% -10%, rgba(125, 48, 36, 0.34), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ==========================================================================
+   2. Top Mobile Header Bar
+   ========================================================================== */
+.ytml-header {
+  position: relative;
+  z-index: 10;
+  flex: 0 0 auto;
+  height: 3.45em;
+  padding: 0 0.9em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  background: transparent;
+}
+
+.ytml-header.solid {
+  background: #08080a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ytml-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+}
+
+.ytml-logo-icon {
+  width: 1.75em;
+  height: 1.75em;
+  flex-shrink: 0;
+}
+
+.ytml-brand-text {
+  font-size: 1.32em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ytml-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  flex-shrink: 0;
+}
+
+.ytml-icon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ytml-icon-btn:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ytml-icon-btn svg {
+  width: 1.4em;
+  height: 1.4em;
+  fill: currentColor;
+}
+
+.ytml-avatar-btn {
+  appearance: none;
+  border: none;
+  background: #e85d04;
+  color: #ffffff;
+  width: 1.85em;
+  height: 1.85em;
+  border-radius: 50%;
+  font-size: 0.85em;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  margin-left: 0.2em;
+  padding: 0;
+}
+
+.ytml-avatar-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ytml-login-pill {
+  appearance: none;
+  border: none;
+  background: #ffffff;
+  color: #090909;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 0.42em 0.9em;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-left: 0.2em;
+}
+
+/* Search Input Bar inside Search View */
+.ytml-search-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #1b1b20;
+  border-radius: 999px;
+  padding: 0 0.75em;
+  height: 2.45em;
+  gap: 0.4em;
+}
+
+.ytml-search-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 0.92em;
+  font-family: inherit;
+}
+
+.ytml-search-input::placeholder {
+  color: var(--ytml-muted);
+}
+
+/* ==========================================================================
+   3. Main Scrollable Mobile Content Area
+   ========================================================================== */
+.ytml-main {
+  position: relative;
+  z-index: 5;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.2em 0 8.5em 0;
+  contain: layout style;
+}
+
+.ytml-main::-webkit-scrollbar {
+  width: 3px;
+}
+
+.ytml-main::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+}
+
+/* Mood / Filter Chip Strip */
+.ytml-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  overflow-x: auto;
+  padding: 0.35em 0.9em 0.8em;
+  scrollbar-width: none;
+}
+
+.ytml-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ytml-chip {
+  appearance: none;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f3f5;
+  font-size: 0.84em;
+  font-weight: 500;
+  padding: 0.48em 0.92em;
+  border-radius: 0.55em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ytml-chip.active {
+  background: #ffffff;
+  color: #060608;
+  border-color: #ffffff;
+  font-weight: 600;
+}
+
+/* Section Headers */
+.ytml-section {
+  margin-bottom: 1.55em;
+  contain: layout style;
+}
+
+.ytml-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.9em 0.65em;
+  gap: 0.5em;
+}
+
+.ytml-section-title {
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytml-section-sub {
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ytml-muted);
+  margin-bottom: 0.12em;
+}
+
+.ytml-pill-btn {
+  appearance: none;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.76em;
+  font-weight: 600;
+  padding: 0.36em 0.85em;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ytml-pill-btn:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Quick Picks 4-Row Swipeable Song Columns (EXACT Android YTM Look) */
+.ytml-quick-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-columns: 86%;
+  column-gap: 0.75em;
+  row-gap: 0.2em;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0 0.9em;
+  scrollbar-width: none;
+}
+
+.ytml-quick-grid.rows-2 {
+  grid-template-rows: repeat(2, auto);
+}
+
+.ytml-quick-grid.rows-3 {
+  grid-template-rows: repeat(3, auto);
+}
+
+.ytml-quick-grid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Single Song List Row */
+.ytml-song-row {
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: 0.78em;
+  padding: 0.42em 0.2em;
+  border-radius: 0.5em;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.ytml-song-row:active {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.ytml-song-row.is-playing {
+  background: rgba(255, 255, 255, 0.08);
+  padding-left: 0.4em;
+  padding-right: 0.4em;
+}
+
+.ytml-song-thumb-wrap {
+  position: relative;
+  width: 3.15em;
+  height: 3.15em;
+  flex-shrink: 0;
+  border-radius: 0.36em;
+  overflow: hidden;
+  background: #1a1a20;
+}
+
+.ytml-song-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ytml-song-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.ytml-song-title {
+  font-size: 0.94em;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ytml-song-row.is-playing .ytml-song-title {
+  color: #ff4d6d;
+}
+
+.ytml-song-sub {
+  font-size: 0.8em;
+  color: var(--ytml-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 0.12em;
+}
+
+.ytml-list-stack {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.9em;
+  gap: 0.15em;
+}
+
+/* Horizontal Card Carousel (Pintasan Cepat / Albums / Playlists) */
+.ytml-card-row {
+  display: flex;
+  gap: 0.82em;
+  overflow-x: auto;
+  padding: 0 0.9em;
+  scrollbar-width: none;
+}
+
+.ytml-card-row::-webkit-scrollbar {
+  display: none;
+}
+
+.ytml-card {
+  flex: 0 0 9.6em;
+  width: 9.6em;
+  cursor: pointer;
+}
+
+.ytml-card:active {
+  opacity: 0.82;
+}
+
+.ytml-card-img-wrap {
+  width: 9.6em;
+  height: 9.6em;
+  border-radius: 0.55em;
+  overflow: hidden;
+  background: #18181e;
+  margin-bottom: 0.45em;
+}
+
+.ytml-card-img-wrap.round {
+  border-radius: 50%;
+}
+
+.ytml-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ytml-card-title {
+  font-size: 0.88em;
+  font-weight: 600;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.28;
+}
+
+.ytml-card-sub {
+  font-size: 0.76em;
+  color: var(--ytml-muted);
+  margin-top: 0.18em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Explore: Top 3 Quick Tiles (Rilis baru / Tangga lagu / Jenis musik) */
+.ytml-explore-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65em;
+  padding: 0.35em 0.9em 1.25em;
+}
+
+.ytml-explore-tile {
+  appearance: none;
+  border: none;
+  background: #17171b;
+  color: #ffffff;
+  border-radius: 0.78em;
+  padding: 0.85em 0.75em;
+  min-height: 6.4em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ytml-explore-tile:active {
+  background: #24242b;
+}
+
+.ytml-explore-tile svg {
+  width: 1.45em;
+  height: 1.45em;
+  fill: #ffffff;
+}
+
+.ytml-explore-tile span {
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.22;
+}
+
+/* Explore: 2-Column Colored Mood/Genre Bars */
+.ytml-mood-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6em;
+  padding: 0 0.9em;
+}
+
+.ytml-mood-btn {
+  appearance: none;
+  border: none;
+  border-left: 0.34em solid var(--mood-color, #ff0033);
+  background: #17171b;
+  color: #ffffff;
+  border-radius: 0.45em;
+  padding: 0.85em 0.75em;
+  text-align: left;
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ytml-mood-btn:active {
+  background: #25252c;
+}
+
+/* Album / Playlist / Artist Detail Hero */
+.ytml-detail-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.6em 1.2em 1.3em;
+}
+
+.ytml-detail-cover {
+  width: 12.2em;
+  height: 12.2em;
+  border-radius: 0.65em;
+  object-fit: cover;
+  background: #18181e;
+  box-shadow: 0 0.7em 2em rgba(0, 0, 0, 0.5);
+  margin-bottom: 0.9em;
+}
+
+.ytml-detail-title {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.ytml-detail-sub {
+  font-size: 0.84em;
+  color: var(--ytml-muted);
+  margin-top: 0.35em;
+}
+
+.ytml-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+  margin-top: 1em;
+  width: 100%;
+}
+
+.ytml-btn-white,
+.ytml-btn-dark {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 0.65em 1.5em;
+  font-size: 0.88em;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  cursor: pointer;
+}
+
+.ytml-btn-white {
+  background: #ffffff;
+  color: #08080a;
+}
+
+.ytml-btn-dark {
+  background: #232329;
+  color: #ffffff;
+}
+
+.ytml-btn-white svg,
+.ytml-btn-dark svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: currentColor;
+}
+
+/* Loading Skeleton / Empty States */
+.ytml-empty {
+  padding: 2.8em 1.4em;
+  text-align: center;
+  color: var(--ytml-muted);
+}
+
+.ytml-empty-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.35em;
+}
+
+.ytml-empty-sub {
+  font-size: 0.85em;
+  margin-bottom: 1.1em;
+}
+
+.ytml-load-more {
+  display: block;
+  margin: 0.5em auto 1em;
+}
+
+/* ==========================================================================
+   4. Persistent Mobile Mini Player (Right Above Bottom Nav)
+   ========================================================================== */
+.ytml-mini {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  height: 3.85em;
+  background: var(--ytml-mini-bg);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  padding: 0 0.55em 0 0.85em;
+  gap: 0.75em;
+  cursor: pointer;
+}
+
+.ytml-mini.hidden {
+  display: none;
+}
+
+.ytml-mini-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ytml-mini-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #ffffff;
+}
+
+.ytml-mini-art {
+  width: 2.75em;
+  height: 2.75em;
+  border-radius: 0.35em;
+  object-fit: cover;
+  background: #282830;
+  flex-shrink: 0;
+}
+
+.ytml-mini-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ytml-mini-title {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ytml-mini-artist {
+  font-size: 0.78em;
+  color: var(--ytml-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ytml-mini-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.1em;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. Bottom Navigation Bar (Matches Official Android YTM App)
+   ========================================================================== */
+.ytml-bnav {
+  position: relative;
+  z-index: 25;
+  flex: 0 0 auto;
+  height: 3.65em;
+  background: var(--ytml-nav-bg);
+  border-top: 1px solid var(--ytml-border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.ytml-bnav-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ytml-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  height: 100%;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ytml-bnav-btn svg {
+  width: 1.45em;
+  height: 1.45em;
+  fill: currentColor;
+}
+
+.ytml-bnav-btn span {
+  font-size: 0.68em;
+  font-weight: 500;
+}
+
+.ytml-bnav-btn.active {
+  color: #ffffff;
+}
+
+.ytml-bnav-btn.active span {
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   6. Full-Screen Mobile Now Playing Overlay
+   ========================================================================== */
+.ytml-np {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--ytml-ambient) 0%, #101014 58%, #060608 100%);
+  padding: 0 1.25em;
+  overflow: hidden;
+}
+
+.ytml-np.open {
+  display: flex;
+}
+
+.ytml-np-top {
+  flex: 0 0 auto;
+  height: 3.5em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -0.45em;
+}
+
+.ytml-np-mode-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.74em;
+  font-weight: 600;
+  padding: 0.38em 0.85em;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ytml-np-art-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6em 0;
+}
+
+.ytml-np-art {
+  width: min(84vw, 20.5em);
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.85em;
+  object-fit: cover;
+  background: #1b1b22;
+  box-shadow: 0 0.85em 2.4em rgba(0, 0, 0, 0.48);
+}
+
+.ytml-np-meta-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin-top: 0.5em;
+}
+
+.ytml-np-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.ytml-np-title {
+  font-size: 1.32em;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ytml-np-artist {
+  font-size: 0.9em;
+  color: var(--ytml-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 0.15em;
+}
+
+.ytml-np-react {
+  display: flex;
+  align-items: center;
+  gap: 0.15em;
+  flex-shrink: 0;
+}
+
+.ytml-np-react .ytml-icon-btn.active {
+  color: #ff3b5c;
+}
+
+/* Interactive Seekbar */
+.ytml-seek-wrap {
+  flex: 0 0 auto;
+  margin-top: 1.05em;
+}
+
+.ytml-seek {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 0.24em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  outline: none;
+  cursor: pointer;
+}
+
+.ytml-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+}
+
+.ytml-seek-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74em;
+  color: var(--ytml-muted);
+  margin-top: 0.35em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Transport Controls */
+.ytml-transport {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.95em 0 1.2em;
+}
+
+.ytml-transport .ytml-icon-btn {
+  width: 2.8em;
+  height: 2.8em;
+}
+
+.ytml-transport .ytml-icon-btn svg {
+  width: 1.55em;
+  height: 1.55em;
+}
+
+.ytml-transport .ytml-icon-btn.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ytml-play-circle {
+  appearance: none;
+  border: none;
+  background: #ffffff;
+  color: #08080a;
+  width: 4.1em;
+  height: 4.1em;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ytml-play-circle:active {
+  transform: scale(0.95);
+}
+
+.ytml-play-circle svg {
+  width: 2.1em;
+  height: 2.1em;
+  fill: currentColor;
+}
+
+/* Bottom 3 Tabs (BERIKUTNYA / LIRIK / TERKAIT) */
+.ytml-np-tabs {
+  flex: 0 0 auto;
+  height: 3.1em;
+  margin: 0 -1.25em;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 10, 12, 0.55);
+}
+
+.ytml-np-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ytml-muted);
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ytml-np-tab.active {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   7. Now Playing Bottom Sheet (Queue / Lyrics / Related) & Quick Settings
+   ========================================================================== */
+.ytml-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78%;
+  z-index: 65;
+  display: none;
+  flex-direction: column;
+  background: #141418;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-left-radius: 1.15em;
+  border-top-right-radius: 1.15em;
+  overflow: hidden;
+}
+
+.ytml-sheet.open {
+  display: flex;
+}
+
+.ytml-sheet-head {
+  flex: 0 0 auto;
+  padding: 0.65em 1em 0.55em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ytml-sheet-handle {
+  width: 2.8em;
+  height: 0.25em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  margin-bottom: 0.55em;
+  cursor: pointer;
+}
+
+.ytml-sheet-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ytml-sheet-tab {
+  appearance: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ytml-muted);
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.45em 0;
+  cursor: pointer;
+}
+
+.ytml-sheet-tab.active {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.ytml-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.65em 0.9em 1.6em;
+}
+
+.ytml-lyrics-text {
+  font-size: 1.05em;
+  line-height: 1.65;
+  color: #f2f2f6;
+  white-space: pre-wrap;
+  padding: 0.4em 0.2em;
+}
+
+/* Quick Settings Modal (Super useful on Kiwi Browser Android!) */
+.ytml-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.68);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ytml-modal-backdrop.open {
+  display: flex;
+}
+
+.ytml-modal {
+  width: 100%;
+  background: #16161b;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-left-radius: 1.15em;
+  border-top-right-radius: 1.15em;
+  padding: 1em 1.1em 1.5em;
+}
+
+.ytml-modal-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  margin-bottom: 0.8em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ytml-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.72em 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ytml-setting-row:last-of-type {
+  border-bottom: none;
+}
+
+.ytml-setting-label {
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.ytml-setting-desc {
+  font-size: 0.76em;
+  color: var(--ytml-muted);
+}
+
+.ytml-toggle-pill {
+  appearance: none;
+  border: none;
+  background: #2b2b34;
+  color: #ffffff;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 0.42em 0.9em;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ytml-toggle-pill.on {
+  background: var(--ytml-accent);
 }

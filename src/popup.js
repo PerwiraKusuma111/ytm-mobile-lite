@@ -3,9 +3,9 @@
 
   const DEFAULT_SETTINGS = {
     enabled: true,
-    layout: 'frame',
+    layout: 'full',
     liteMode: true,
-    audioOnly: false,
+    audioOnly: true,
     ambientColor: true,
     autoContinue: true
   };
@@ -13,17 +13,17 @@
   const storageArea = chrome.storage.sync || chrome.storage.local;
   const toggleIds = ['enabled', 'liteMode', 'audioOnly', 'ambientColor', 'autoContinue'];
   const controlsPanel = document.getElementById('controls-panel');
+  const fullBtn = document.getElementById('layout-full');
   const frameBtn = document.getElementById('layout-frame');
-  const fluidBtn = document.getElementById('layout-fluid');
 
   function renderUI(state) {
     for (const id of toggleIds) {
       const el = document.getElementById(id);
       if (el) el.checked = Boolean(state[id]);
     }
-    const isFrame = state.layout !== 'fluid';
+    const isFrame = state.layout === 'frame';
+    fullBtn.classList.toggle('active', !isFrame);
     frameBtn.classList.toggle('active', isFrame);
-    fluidBtn.classList.toggle('active', !isFrame);
     controlsPanel.classList.toggle('disabled-block', !state.enabled);
   }
 
@@ -31,13 +31,11 @@
     storageArea.set(patch);
   }
 
-  // Load initial settings
   storageArea.get(DEFAULT_SETTINGS, (stored) => {
     const state = { ...DEFAULT_SETTINGS, ...stored };
     renderUI(state);
   });
 
-  // Toggle switches
   for (const id of toggleIds) {
     const el = document.getElementById(id);
     if (!el) continue;
@@ -49,20 +47,18 @@
     });
   }
 
-  // Layout mode segmented buttons
+  fullBtn.addEventListener('click', () => {
+    fullBtn.classList.add('active');
+    frameBtn.classList.remove('active');
+    updateSetting({ layout: 'full' });
+  });
+
   frameBtn.addEventListener('click', () => {
     frameBtn.classList.add('active');
-    fluidBtn.classList.remove('active');
+    fullBtn.classList.remove('active');
     updateSetting({ layout: 'frame' });
   });
 
-  fluidBtn.addEventListener('click', () => {
-    fluidBtn.classList.add('active');
-    frameBtn.classList.remove('active');
-    updateSetting({ layout: 'fluid' });
-  });
-
-  // Launch YouTube Music as a standalone mobile-proportioned mini window
   document.getElementById('open-mini-window').addEventListener('click', () => {
     if (chrome.windows && chrome.windows.create) {
       chrome.windows.create({
@@ -77,7 +73,6 @@
     window.close();
   });
 
-  // Open YouTube Music in a standard browser tab
   document.getElementById('open-tab').addEventListener('click', () => {
     if (chrome.tabs && chrome.tabs.create) {
       chrome.tabs.create({ url: 'https://music.youtube.com' });
